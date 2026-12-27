@@ -1,12 +1,14 @@
 # Luna
 
+**中文** · [English](README.en.md)
+
 VGN S99 Pro 键盘的原生 macOS 驱动。非官方项目，与 VGN 没有隶属关系，也和 Universal Audio 的录音软件 [LUNA](https://www.uaudio.com/products/luna) 无关。
 
 **Created by [Radahn93](https://github.com/Radahn93), Tuned by Claude, with neon (Antigravity)**
 
 ![概览页](docs/说明书图片/概览.png)
 
-> **In English:** Luna is a native macOS configuration app for the VGN S99 Pro keyboard (USB `320F:5055`, 2.4G dongle `320F:5088`). It reads and writes key maps, lighting, macros and power settings over HID. The vendor offers only a web page and a Windows updater. The device protocol is documented in machine-readable form in [`spec/s99-protocol.json`](spec/s99-protocol.json); coding agents should start with [`AGENTS.md`](AGENTS.md). The user interface and the documents are in Simplified Chinese. Source available for noncommercial use only (PolyForm Noncommercial 1.0.0).
+> 编程助手请从 [`AGENTS.md`](AGENTS.md) 开始，设备协议的机器可读版本在 [`spec/s99-protocol.json`](spec/s99-protocol.json)。
 
 ```yaml
 name: Luna
