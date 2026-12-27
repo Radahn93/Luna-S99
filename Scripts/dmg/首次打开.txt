@@ -1,0 +1,17 @@
+Luna 首次打开
+
+1. 把 Luna 拖到「应用程序」。
+2. 打开它。因为没有经过 Apple 公证，系统第一次会拦住：
+   点「完成」，再到「系统设置 → 隐私与安全性」，在页面下方点「仍要打开」。
+3. 点 App 左下角的键盘卡片，按提示授权「输入监控」，然后重新打开 App。
+   没有这项权限就读写不了键盘里的设置。
+4. 键盘用 2.4G 接收器或 USB 线连接。蓝牙下不能改设置。
+
+适用于 VGN S99 Pro，macOS 14 及以上，Intel 和 Apple 芯片通用。
+
+仅限非商业使用。许可：PolyForm Noncommercial 1.0.0
+https://polyformproject.org/licenses/noncommercial/1.0.0
+Required Notice: Copyright (c) 2026 Liu
+应用图标和键盘图不在这份许可范围内。
+
+本软件由个人制作，不是 VGN 官方软件。

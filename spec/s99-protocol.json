@@ -1,0 +1,600 @@
+{
+  "schema_version": 1,
+  "device": {
+    "name": "VGN S99 Pro",
+    "vendor_id": "0x320F",
+    "product_ids": {
+      "usb_wired": "0x5055",
+      "dongle_2_4g": "0x5088"
+    },
+    "control_interface": {
+      "usage_page": "0xFF1C",
+      "usage": "0x0092",
+      "report_id": 4,
+      "report_length": 64
+    },
+    "tested_with": {
+      "firmware": "1.14",
+      "connection": "dongle_2_4g"
+    },
+    "identified_by": "vendor and product id and a product name containing \"S99\". The same two product ids are shared by V98 Pro, N75 Pro, VXE75 and other keyboards with this controller, which have other key tables; the vendor's web driver tells them apart by name as well.",
+    "note": "Bluetooth carries key presses only; settings cannot be read or written."
+  },
+  "evidence_levels": {
+    "hardware": "Seen on a physical S99 Pro, firmware 1.14, over 2.4G.",
+    "official-software": "Taken from the vendor's web driver by static analysis; not confirmed on the keyboard by itself.",
+    "inferred": "Our own reading; the vendor's software does not use it."
+  },
+  "report_layout": [
+    {
+      "offset": 0,
+      "size": 1,
+      "field": "report_id",
+      "value": 4
+    },
+    {
+      "offset": 1,
+      "size": 2,
+      "field": "reserved",
+      "value": 0
+    },
+    {
+      "offset": 3,
+      "size": 1,
+      "field": "command"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "field": "length"
+    },
+    {
+      "offset": 5,
+      "size": 2,
+      "field": "address",
+      "encoding": "uint16le"
+    },
+    {
+      "offset": 7,
+      "size": 1,
+      "field": "reserved",
+      "value": 0
+    },
+    {
+      "offset": 8,
+      "size": 56,
+      "field": "data"
+    }
+  ],
+  "answers": {
+    "reads": "One 64-byte report that repeats command, length and address of the request, followed by the data. Anything shorter, or with another length, is not a whole answer and must not be used.",
+    "reads_evidence": "hardware",
+    "writes": "Repeat command, length, address and data too. An answer does not prove that the bytes were kept; read them back.",
+    "writes_evidence": "hardware for setFunctionInfo and changeKeys, where the first read right afterwards returned the new value; official-software for the others",
+    "without_answer": [
+      "quickStart",
+      "quickEnd",
+      "restoreFactory"
+    ],
+    "unknown": "Over USB, whether ending or breaking off a transfer half way keeps the part already sent."
+  },
+  "chunking": {
+    "dongle_2_4g": {
+      "chunk_size": 24,
+      "chunks_per_matrix": 15,
+      "note": "15 x 24 = 360 bytes cover key slots 0-119; the highest slot used is 111."
+    },
+    "usb_wired": {
+      "chunk_sizes": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        48
+      ],
+      "begin_command": 1,
+      "end_command": 2
+    }
+  },
+  "commands": [
+    {
+      "code": 1,
+      "name": "quickStart",
+      "evidence": "official-software",
+      "note": "Before a matrix transfer over USB."
+    },
+    {
+      "code": 2,
+      "name": "quickEnd",
+      "evidence": "official-software",
+      "note": "After a matrix transfer over USB."
+    },
+    {
+      "code": 3,
+      "name": "getVersion",
+      "evidence": "hardware",
+      "note": "Second chunk, bytes 4-5: minor, major."
+    },
+    {
+      "code": 5,
+      "name": "getFunctionInfo",
+      "evidence": "hardware",
+      "note": "48 bytes, two chunks of 24."
+    },
+    {
+      "code": 6,
+      "name": "setFunctionInfo",
+      "evidence": "hardware",
+      "note": "48 bytes, two chunks of 24. Read first and change only what you mean to."
+    },
+    {
+      "code": 8,
+      "name": "readKey",
+      "evidence": "hardware",
+      "note": "Main layer, 384 bytes."
+    },
+    {
+      "code": 9,
+      "name": "changeKeys",
+      "evidence": "hardware",
+      "note": "Main layer, 384 bytes. One key was changed and put back over 2.4G; the table read right afterwards held the new value and nothing else had changed. A key given a macro this way played it."
+    },
+    {
+      "code": 10,
+      "name": "getCustomLightEffect",
+      "evidence": "hardware",
+      "note": "Per-key colours, 384 bytes."
+    },
+    {
+      "code": 11,
+      "name": "setCustomLightEffect",
+      "evidence": "official-software",
+      "note": "Per-key colours, 384 bytes. Effect on the keyboard not confirmed yet."
+    },
+    {
+      "code": 13,
+      "name": "restoreFactory",
+      "evidence": "official-software",
+      "note": "Erases key map, macros and lighting. Not tried."
+    },
+    {
+      "code": 21,
+      "name": "setMacro",
+      "evidence": "hardware",
+      "note": "Replaces every macro. One macro was written over 2.4G and played by a key of the main layer. No command to read macros back is known."
+    },
+    {
+      "code": 26,
+      "name": "getBatteryLevel",
+      "evidence": "hardware",
+      "note": "Byte 0: percent. Byte 1 is read as the charging flag, which is inferred."
+    },
+    {
+      "code": 27,
+      "name": "getLightEffectMatrix",
+      "evidence": "hardware",
+      "note": "Returns a fixed map of lamp numbers, not the colours being shown."
+    },
+    {
+      "code": 38,
+      "name": "fnReadKey",
+      "evidence": "hardware",
+      "note": "Fn layer, 384 bytes."
+    },
+    {
+      "code": 39,
+      "name": "fnChangeKeys",
+      "evidence": "official-software",
+      "note": "Fn layer, 384 bytes. Effect on the keyboard not confirmed yet."
+    }
+  ],
+  "function_info": {
+    "size": 48,
+    "fields": [
+      {
+        "offset": 1,
+        "field": "lighting.mode",
+        "values": "see lighting_modes",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 2,
+        "field": "lighting.brightness",
+        "values": "0-4",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 3,
+        "field": "lighting.speed",
+        "values": "0-4, inverted: 0 is fastest",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 4,
+        "field": "lighting.direction",
+        "values": "1 = right to left (default), 0 = left to right",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 5,
+        "field": "lighting.rainbow",
+        "values": "0 = single colour, 1 = rainbow",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 6,
+        "field": "lighting.red",
+        "values": "0-255",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 7,
+        "field": "lighting.green",
+        "values": "0-255",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 8,
+        "field": "lighting.blue",
+        "values": "0-255",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 13,
+        "field": "performance.sleep_low",
+        "values": "uint16le seconds, 0xFFFF = never",
+        "evidence": "official-software"
+      },
+      {
+        "offset": 14,
+        "field": "performance.sleep_high",
+        "values": "see sleep_low",
+        "evidence": "official-software"
+      },
+      {
+        "offset": 19,
+        "field": "performance.swap_wasd_arrows",
+        "values": "0 / 1",
+        "evidence": "official-software"
+      },
+      {
+        "offset": 20,
+        "field": "performance.nkro",
+        "values": "0 = 6-key rollover, 1 = n-key rollover",
+        "evidence": "official-software"
+      },
+      {
+        "offset": 21,
+        "field": "performance.lock_win",
+        "values": "0 / 1",
+        "evidence": "official-software"
+      },
+      {
+        "offset": 22,
+        "field": "performance.polling_rate",
+        "values": "0 = 1000 Hz, 1 = 500, 2 = 250, 3 = 125",
+        "evidence": "official-software"
+      },
+      {
+        "offset": 26,
+        "field": "light_bar.mode",
+        "values": "see light_bar_modes",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 27,
+        "field": "performance.mac_layout",
+        "values": "0 = Windows, 1 = macOS",
+        "evidence": "official-software"
+      },
+      {
+        "offset": 28,
+        "field": "lighting.disabled",
+        "values": "0 = backlight on, 1 = off",
+        "evidence": "official-software"
+      },
+      {
+        "offset": 29,
+        "field": "light_bar.brightness",
+        "values": "0-4",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 30,
+        "field": "light_bar.speed",
+        "values": "0-4, inverted",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 31,
+        "field": "light_bar.rainbow",
+        "values": "0 / 1",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 32,
+        "field": "light_bar.color",
+        "values": "index into light_bar_colors",
+        "evidence": "hardware"
+      },
+      {
+        "offset": 33,
+        "field": "performance.smart_speed_x",
+        "values": "0 / 1",
+        "evidence": "official-software"
+      }
+    ]
+  },
+  "lighting_modes": [
+    {
+      "code": 1,
+      "name": "wave",
+      "name_zh": "随波逐流"
+    },
+    {
+      "code": 2,
+      "name": "flyingClouds",
+      "name_zh": "彩云纷飞"
+    },
+    {
+      "code": 3,
+      "name": "windingPath",
+      "name_zh": "峰回路转"
+    },
+    {
+      "code": 4,
+      "name": "lightTrial",
+      "name_zh": "光之审判"
+    },
+    {
+      "code": 5,
+      "name": "breathing",
+      "name_zh": "呼吸"
+    },
+    {
+      "code": 6,
+      "name": "constant",
+      "name_zh": "常亮"
+    },
+    {
+      "code": 7,
+      "name": "snowTrace",
+      "name_zh": "踏雪无痕"
+    },
+    {
+      "code": 8,
+      "name": "ripple",
+      "name_zh": "泛起涟漪"
+    },
+    {
+      "code": 9,
+      "name": "galloping",
+      "name_zh": "奔逸绝尘"
+    },
+    {
+      "code": 10,
+      "name": "undercurrent",
+      "name_zh": "暗流涌动"
+    },
+    {
+      "code": 11,
+      "name": "blooming",
+      "name_zh": "百花齐放"
+    },
+    {
+      "code": 12,
+      "name": "meteor",
+      "name_zh": "流星赶月"
+    },
+    {
+      "code": 13,
+      "name": "wingsSpread",
+      "name_zh": "大鹏展翅"
+    },
+    {
+      "code": 14,
+      "name": "endlessFlow",
+      "name_zh": "川流不息"
+    },
+    {
+      "code": 15,
+      "name": "fallingRain",
+      "name_zh": "雨落纷纷"
+    },
+    {
+      "code": 16,
+      "name": "bothSides",
+      "name_zh": "左右逢源"
+    },
+    {
+      "code": 17,
+      "name": "united",
+      "name_zh": "众志成城"
+    },
+    {
+      "code": 18,
+      "name": "fastFurious",
+      "name_zh": "速度激情"
+    },
+    {
+      "code": 19,
+      "name": "customPerKey",
+      "name_zh": "单键自定义"
+    },
+    {
+      "code": 20,
+      "name": "off",
+      "name_zh": "关闭"
+    }
+  ],
+  "light_bar_modes": [
+    {
+      "code": 0,
+      "name": "flow",
+      "name_zh": "流光"
+    },
+    {
+      "code": 1,
+      "name": "neon",
+      "name_zh": "霓虹"
+    },
+    {
+      "code": 2,
+      "name": "breathing",
+      "name_zh": "呼吸"
+    },
+    {
+      "code": 3,
+      "name": "constant",
+      "name_zh": "常亮"
+    },
+    {
+      "code": 4,
+      "name": "off",
+      "name_zh": "关灯",
+      "note": "Written by the host it freezes the last frame lit. To switch the bar off, write mode 3 with brightness 0."
+    }
+  ],
+  "light_bar_colors": [
+    {
+      "index": 0,
+      "name_zh": "红"
+    },
+    {
+      "index": 1,
+      "name_zh": "黄"
+    },
+    {
+      "index": 2,
+      "name_zh": "亮黄"
+    },
+    {
+      "index": 3,
+      "name_zh": "绿"
+    },
+    {
+      "index": 4,
+      "name_zh": "浅蓝"
+    },
+    {
+      "index": 5,
+      "name_zh": "深蓝"
+    },
+    {
+      "index": 6,
+      "name_zh": "紫"
+    }
+  ],
+  "key_matrix": {
+    "slots": 128,
+    "bytes_per_slot": 3,
+    "size": 384,
+    "value_types": [
+      {
+        "byte0": 0,
+        "name": "disabled",
+        "layout": [
+          0,
+          0,
+          0
+        ],
+        "note": "On the Fn layer this means: use the keyboard's built-in Fn function."
+      },
+      {
+        "byte0": 16,
+        "name": "mouse_button",
+        "layout": [
+          16,
+          "button_mask",
+          0
+        ]
+      },
+      {
+        "byte0": 20,
+        "name": "rapid_fire",
+        "layout": [
+          20,
+          "delay_ms",
+          "count (255 = until released)"
+        ]
+      },
+      {
+        "byte0": 32,
+        "name": "key",
+        "layout": [
+          32,
+          "modifier_mask",
+          "hid_usage"
+        ],
+        "note": "Bit n of the mask is HID usage 224 + n. A lone modifier has hid_usage 0."
+      },
+      {
+        "byte0": 48,
+        "name": "consumer",
+        "layout": [
+          48,
+          "usage_low",
+          "usage_high"
+        ]
+      },
+      {
+        "byte0": 64,
+        "name": "system_power",
+        "layout": [
+          64,
+          "mask",
+          0
+        ]
+      },
+      {
+        "byte0": 112,
+        "name": "macro_loop",
+        "layout": [
+          112,
+          "macro_index",
+          "1 = until pressed again, 2 = until released"
+        ]
+      },
+      {
+        "byte0": 113,
+        "name": "macro_repeat",
+        "layout": [
+          113,
+          "macro_index",
+          "times 1-254"
+        ]
+      },
+      {
+        "byte0": 160,
+        "name": "fn",
+        "layout": [
+          160,
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "macro_table": {
+    "header_size": 16,
+    "magic": "0x55AA",
+    "byte_order": "little-endian",
+    "layout": [
+      "uint16 magic",
+      "uint16 used_length",
+      "uint16 macro_count",
+      "10 zero bytes",
+      "uint16 offset per macro",
+      "per non-empty macro: uint32 event_count, then 4 bytes per event"
+    ],
+    "event": [
+      "uint16 delay_ms after the event",
+      "uint8 type (10 = key, 1 = mouse) | 0x80 when pressed",
+      "uint8 hid_usage"
+    ],
+    "max_events_per_macro": 62,
+    "note": "The keyboard refers to macros by position, so removing one shifts the ones behind it."
+  }
+}
