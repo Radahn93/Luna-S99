@@ -14,7 +14,7 @@ A native macOS driver for the VGN S99 Pro keyboard. This is an unofficial projec
 
 ```yaml
 name: Luna
-version: 1.0.0
+version: 1.0.1
 bundle_id: com.s99studio.app
 platform: macOS >= 14.0        # the Liquid Glass look needs macOS 26
 architectures: [x86_64, arm64]
@@ -263,7 +263,7 @@ Two lessons worth passing on: **a clear photograph helps more than any editing a
 
 **You need:** macOS 14 or later; a VGN S99 Pro; its 2.4G receiver or a USB cable. Over Bluetooth the keyboard can only type, and its settings can be neither read nor written.
 
-1. Download `Luna-1.0.0.dmg` from the [Releases page](../../releases), open it and drag Luna to Applications.
+1. Download `Luna-1.0.1.dmg` from the [Releases page](../../releases), open it and drag Luna to Applications.
 2. Open the app. It is not notarized by Apple, so macOS will block it the first time: click Done, go to System Settings → Privacy & Security, and click Open Anyway further down the page.
 3. Click the keyboard card in the lower left corner of the window, allow Input Monitoring, then open the app again.
 4. Accessibility permission is only needed for Mac enhancements (Mac 增强).
@@ -271,7 +271,7 @@ Two lessons worth passing on: **a clear photograph helps more than any editing a
 To check the download, compare the result with `SHA256SUMS.txt`:
 
 ```bash
-shasum -a 256 Luna-1.0.0.dmg
+shasum -a 256 Luna-1.0.1.dmg
 ```
 
 How to use the app is described in the [user guide](docs/使用说明.md) (in Chinese, with pictures).
@@ -375,7 +375,7 @@ swift test
 
 | Check | What it covers |
 |---|---|
-| `swift test` | 159 tests: a simulated keyboard with faulty answers, another keyboard, lost replies and partial writes, chunk by chunk; protocol encoding and decoding, key map drafts, search, light bar, thumbnails and film data, firmware list, macro timeline, agreement between protocol description and code |
+| `swift test` | 161 tests: a simulated keyboard with faulty answers, another keyboard, lost replies and partial writes, chunk by chunk; protocol encoding and decoding, key map drafts, search, light bar, thumbnails and film data, firmware list, macro timeline, agreement between protocol description and code |
 | `S99Studio --check-clicks` | 594 clicks at normal and minimum window size; recording, binding, writing, deleting, dragging and undoing macros; entering combinations; on the lighting page, that the selected card and the status line are in view at many window sizes and proportions |
 | `S99Studio --demo --check-front <folder>` | Takes the foreground for about 25 seconds: dragging the divider, entering combinations, reviewing changes, confirming a write, playing thumbnails, showcase |
 | `S99Studio --demo --show-full-screen <folder>` | Enters full screen briefly and saves every page in dark and light mode |
@@ -415,6 +415,6 @@ The source is available for noncommercial use only, under [PolyForm Noncommercia
 
 Because it restricts commercial use, it is not an "open source" license as defined by the OSI.
 
-The app icon, the keyboard picture and the fonts are not covered by this license; see [NOTICE.md](NOTICE.md) (in Chinese). The icon is original work; the letters VGN in it are the vendor's trademark.
+The app icon, the keyboard picture and the fonts are not covered by this license; see [NOTICE.md](NOTICE.md) (in Chinese).
 
 This project is not affiliated with or endorsed by VGN. Writing settings carries some risk. Please make sure first that you can restore your keyboard by official means.

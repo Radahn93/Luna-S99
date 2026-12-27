@@ -4,8 +4,7 @@
 
 | 内容 | 位置 | 权利人 | 状态 |
 |---|---|---|---|
-| 应用图标 | `Icon/`，以及打包后的 App 图标 | Liu | 项目作者原创。源代码的许可不包含它，另作他用请先征得同意 |
-| 图标里的 VGN 字样 | 同上 | VGN | 厂商的商标，只用来说明本软件适用于哪家的键盘，不代表官方出品或认可 |
+| 应用图标 | `Icon/`，以及打包后的 App 图标 | 项目作者；所画角色归 ELDEN RING 的权利人 | 项目作者设计，用图像生成工具绘制。源代码的许可不包含它，另作他用请先征得同意 |
 | 键盘图上的键帽图案与文字 | `Sources/S99StudioApp/Resources/S99Keyboard.png`，`docs/说明书图片/` | 键盘厂商及相应权利人 | 由项目作者对自有键盘拍照后重建，仅用于在界面中表示该产品 |
 | 键帽字体 S99 Keycaps | `Sources/S99StudioApp/Resources/S99Keycaps.ttf` | 键盘厂商及相应权利人 | 字形取自上面的键盘图，仅用于在界面中表示该产品 |
 | 字体 Great Vibes | `Sources/S99StudioApp/Resources/GreatVibes-Regular.ttf` | The Great Vibes Project Authors | SIL Open Font License 1.1，全文见同目录 `GreatVibes-OFL.txt` |

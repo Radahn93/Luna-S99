@@ -1,3 +1,4 @@
+import IOKit.hid
 import XCTest
 import SimulatedKeyboard
 @testable import S99Core
@@ -375,6 +376,44 @@ final class S99LinkTests: XCTestCase {
     }
 
     // MARK: - Which keyboard
+
+    // MARK: - Reports for a connection that is over
+
+    /// Hands a report over the way IOKit does, knowing nothing but the address it was given.
+    private func deliver(_ bytes: [UInt8], to context: UnsafeMutableRawPointer, id: UInt8 = S99Protocol.reportID) {
+        var bytes = bytes
+        S99ReportInbox.receive(context, kIOReturnSuccess, nil, kIOHIDReportTypeInput, UInt32(id), &bytes, bytes.count)
+    }
+
+    func testALateReportFindsNobody() {
+        var got: [[UInt8]] = []
+        var addresses: [UnsafeMutableRawPointer] = []
+        weak var kept: S99ReportInbox?
+        for round in 0..<50 {
+            autoreleasepool {
+                let inbox = S99ReportInbox(capacity: 64)
+                kept = inbox
+                addresses.append(inbox.context)
+                inbox.onReport = { got.append($0) }
+                deliver([UInt8(round)], to: inbox.context)
+                deliver([99], to: inbox.context, id: 1)
+                inbox.close()
+            }
+            XCTAssertNotNil(kept, "IOKit still has the address, so it has to stay good")
+        }
+        XCTAssertEqual(got, (0..<50).map { [UInt8($0)] })
+        for address in addresses { deliver([7], to: address) }
+        XCTAssertEqual(got.count, 50, "a closed inbox passes nothing on")
+        XCTAssertEqual(Set(addresses).count, 50, "no address is used twice")
+    }
+
+    func testAClosedInboxTakesNoListener() {
+        let inbox = S99ReportInbox(capacity: 64)
+        inbox.close()
+        inbox.onReport = { _ in XCTFail("the connection is over") }
+        XCTAssertNil(inbox.onReport)
+        deliver([1], to: inbox.context)
+    }
 
     private func device(_ name: String, _ product: Int, _ mode: S99ConnectionMode, control: Bool = true, location: Int = 1, size: Int = 64) -> S99DetectedDevice {
         S99DetectedDevice(

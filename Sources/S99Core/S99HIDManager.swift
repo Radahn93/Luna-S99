@@ -269,20 +269,16 @@ public final class S99HIDManager: @unchecked Sendable {
     }
 }
 
-/// An opened HID interface with a report buffer of its own. Opened and closed on the HID thread, where its reports
-/// arrive as well: once closed, none can come any more, and only then is the buffer given back.
-private final class S99HIDTransport: S99Transport {
+/// An opened HID interface. Opened and closed on the HID thread, where its reports arrive as well.
+final class S99HIDTransport: S99Transport {
     let device: S99DetectedDevice
     let hidDevice: IOHIDDevice
     private let runLoop: CFRunLoop
-    private let buffer: UnsafeMutablePointer<UInt8>
-    private let capacity: Int
-    private let lock = NSLock()
-    private var listener: (([UInt8]) -> Void)?
+    private let inbox: S99ReportInbox
 
     var onReport: (([UInt8]) -> Void)? {
-        get { lock.lock(); defer { lock.unlock() }; return listener }
-        set { lock.lock(); listener = newValue; lock.unlock() }
+        get { inbox.onReport }
+        set { inbox.onReport = newValue }
     }
 
     init(opening hidDevice: IOHIDDevice, _ info: S99DetectedDevice) throws {
@@ -291,13 +287,8 @@ private final class S99HIDTransport: S99Transport {
         self.hidDevice = hidDevice
         device = info
         runLoop = CFRunLoopGetCurrent()
-        capacity = max(S99Protocol.reportLengthWithID, info.maxInputReportSize)
-        buffer = .allocate(capacity: capacity)
-        buffer.initialize(repeating: 0, count: capacity)
-        IOHIDDeviceRegisterInputReportCallback(hidDevice, buffer, capacity, { context, result, _, type, reportID, bytes, count in
-            guard let context, result == kIOReturnSuccess, type == kIOHIDReportTypeInput, count > 0, reportID == UInt32(S99Protocol.reportID) else { return }
-            Unmanaged<S99HIDTransport>.fromOpaque(context).takeUnretainedValue().onReport?(Array(UnsafeBufferPointer(start: bytes, count: count)))
-        }, Unmanaged.passUnretained(self).toOpaque())
+        inbox = S99ReportInbox(capacity: max(S99Protocol.reportLengthWithID, info.maxInputReportSize))
+        IOHIDDeviceRegisterInputReportCallback(hidDevice, inbox.buffer, inbox.capacity, S99ReportInbox.receive, inbox.context)
         IOHIDDeviceScheduleWithRunLoop(hidDevice, runLoop, CFRunLoopMode.defaultMode.rawValue)
     }
 
@@ -308,10 +299,53 @@ private final class S99HIDTransport: S99Transport {
     }
 
     func close() {
-        IOHIDDeviceRegisterInputReportCallback(hidDevice, buffer, capacity, nil, nil)
+        inbox.close()
+        // This may or may not take the callback away, see `S99ReportInbox`.
+        IOHIDDeviceRegisterInputReportCallback(hidDevice, inbox.buffer, inbox.capacity, nil, inbox.context)
         IOHIDDeviceUnscheduleFromRunLoop(hidDevice, runLoop, CFRunLoopMode.defaultMode.rawValue)
         IOHIDDeviceClose(hidDevice, IOOptionBits(kIOHIDOptionsTypeNone))
     }
+}
 
-    deinit { buffer.deallocate() }
+/// Where IOKit delivers the reports of one connection.
+///
+/// IOKit does not reliably forget a callback. It looks for the one to take away by its context, but in a hash table
+/// whose hash covers the callback as well, and that is nil when taking away. So the address stays in use as long as the
+/// device object lives, which is longer than a connection: the receiver stays plugged in while the cable or Bluetooth
+/// takes over, and afterwards the same object is opened again. 1.0.0 crashed that way, on the first report after it.
+///
+/// So an inbox is never freed, at the price of about a hundred bytes per connection. Closing it takes the listener away,
+/// and a report that still comes finds nobody there.
+final class S99ReportInbox: @unchecked Sendable {
+    let buffer: UnsafeMutablePointer<UInt8>
+    let capacity: Int
+    private let lock = NSLock()
+    private var listener: (([UInt8]) -> Void)?
+    private var isClosed = false
+
+    init(capacity: Int) {
+        self.capacity = capacity
+        buffer = .allocate(capacity: capacity)
+        buffer.initialize(repeating: 0, count: capacity)
+        _ = Unmanaged.passRetained(self)
+    }
+
+    var context: UnsafeMutableRawPointer { Unmanaged.passUnretained(self).toOpaque() }
+
+    var onReport: (([UInt8]) -> Void)? {
+        get { lock.withLock { listener } }
+        set { lock.withLock { if !isClosed { listener = newValue } } }
+    }
+
+    func close() {
+        lock.withLock {
+            isClosed = true
+            listener = nil
+        }
+    }
+
+    static let receive: IOHIDReportCallback = { context, result, _, type, reportID, bytes, count in
+        guard let context, result == kIOReturnSuccess, type == kIOHIDReportTypeInput, count > 0, reportID == UInt32(S99Protocol.reportID) else { return }
+        Unmanaged<S99ReportInbox>.fromOpaque(context).takeUnretainedValue().onReport?(Array(UnsafeBufferPointer(start: bytes, count: count)))
+    }
 }

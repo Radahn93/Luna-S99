@@ -105,9 +105,9 @@ cat << EOF > "${CONTENTS_DIR}/Info.plist"
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>1.0.1</string>
     <key>CFBundleVersion</key>
-    <string>29</string>
+    <string>30</string>
     <key>NSHumanReadableCopyright</key>
     <string>Copyright © 2026 Liu。仅限非商业使用（PolyForm Noncommercial 1.0.0）</string>
     <key>LSMinimumSystemVersion</key>

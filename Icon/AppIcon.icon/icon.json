@@ -1,23 +1,9 @@
 {
-  "fill" : { "solid" : "srgb:0.03200,0.05200,0.12000,1.00000" },
+  "fill" : { "solid" : "srgb:0.03900,0.09800,0.22700,1.00000" },
   "groups" : [
     {
-      "layers" : [ { "glass" : false, "image-name" : "ranni.png", "name" : "ranni" } ],
-      "name" : "Ranni",
-      "shadow" : { "kind" : "neutral", "opacity" : 0.45 },
-      "specular" : false,
-      "translucency" : { "enabled" : false, "value" : 0.5 }
-    },
-    {
-      "layers" : [ { "glass" : false, "image-name" : "vgn.png", "name" : "vgn" } ],
-      "name" : "VGN",
-      "shadow" : { "kind" : "none", "opacity" : 0.5 },
-      "specular" : false,
-      "translucency" : { "enabled" : false, "value" : 0.5 }
-    },
-    {
-      "layers" : [ { "glass" : false, "image-name" : "scene.png", "name" : "scene" } ],
-      "name" : "Scene",
+      "layers" : [ { "glass" : false, "image-name" : "luna.png", "name" : "luna" } ],
+      "name" : "Luna",
       "shadow" : { "kind" : "none", "opacity" : 0.5 },
       "specular" : false,
       "translucency" : { "enabled" : false, "value" : 0.5 }
